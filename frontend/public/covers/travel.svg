@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="travelSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#49729B"/>
+      <stop offset="50%" stop-color="#80A7CA"/>
+      <stop offset="100%" stop-color="#F2C5A0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#travelSky)"/>
+  <!-- Sunset orb -->
+  <circle cx="480" cy="200" r="45" fill="#FCE1BE" opacity="0.9"/>
+  <!-- Soft fluffy Cloud banks -->
+  <ellipse cx="140" cy="240" rx="100" ry="40" fill="#FFFFFF" opacity="0.85"/>
+  <ellipse cx="230" cy="220" rx="80" ry="45" fill="#FFFFFF" opacity="0.9"/>
+  <ellipse cx="360" cy="250" rx="120" ry="50" fill="#FFFFFF" opacity="0.85"/>
+  <ellipse cx="480" cy="235" rx="90" ry="40" fill="#FFFFFF" opacity="0.95"/>
+  <!-- Airplane ascending -->
+  <g transform="translate(240, 100) rotate(-22)">
+    <!-- Fuselage -->
+    <path d="M-50,0 Q30,-6 70,0 Q30,6 -50,0 Z" fill="#FFFFFF"/>
+    <!-- Main wings -->
+    <polygon points="0,-4 15,-45 32,-45 15,-4" fill="#E8EEF5"/>
+    <polygon points="0,4 15,45 32,45 15,4" fill="#D3DEEB"/>
+    <!-- Tail fin -->
+    <polygon points="-46,-2 -35,-24 -24,-24 -36,-2" fill="#C0402A"/>
+    <!-- Cockpit window -->
+    <ellipse cx="56" cy="-2" rx="4" ry="2" fill="#3D5A73"/>
+  </g>
+  <!-- Vapor contrail line -->
+  <line x1="40" y1="210" x2="200" y2="135" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" opacity="0.5"/>
+</svg>

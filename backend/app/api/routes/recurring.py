@@ -2,16 +2,20 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pydantic import TypeAdapter
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import CurrentUser
+from app.api.routes.expenses import _expense_response
 from app.db.session import get_db_session
 from app.models.recurring import RecurringTransaction
+from app.schemas.expenses import ExpenseResponse, ExpenseSplitRequest
 from app.schemas.recurring import (
     RecurringProcessResponse,
     RecurringTransactionCreateRequest,
     RecurringTransactionResponse,
     RecurringTransactionStatusRequest,
+    RecurringTransactionUpdateRequest,
 )
 from app.services.expenses import ExpenseMembersInvalidError, ExpenseSplitInvalidError
 from app.services.recurring import (
@@ -19,12 +23,18 @@ from app.services.recurring import (
     RecurringCreationError,
     RecurringModificationForbiddenError,
     RecurringNotFoundError,
+    _calculate_request_split,
     archive_recurring_transaction,
     create_recurring_transaction,
+    get_recurring_transaction,
+    list_recurring_occurrences,
     list_recurring_transactions,
     process_due_recurring_transactions,
     set_recurring_status,
+    update_recurring_transaction,
 )
+
+_split_adapter = TypeAdapter(ExpenseSplitRequest)
 
 router = APIRouter(prefix="/groups/{group_id}/recurring-transactions", tags=["recurring"])
 
@@ -82,6 +92,69 @@ def process_due(
     return RecurringProcessResponse(generated_count=count)
 
 
+@router.get("/{rule_id}", response_model=RecurringTransactionResponse)
+def get_rule(
+    group_id: UUID,
+    rule_id: UUID,
+    current_user: CurrentUser,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> RecurringTransactionResponse:
+    try:
+        rule = get_recurring_transaction(
+            session, group_id=group_id, rule_id=rule_id, user_id=current_user.id
+        )
+    except RecurringNotFoundError as exc:
+        raise _not_found() from exc
+    return _response(rule)
+
+
+@router.get("/{rule_id}/occurrences", response_model=list[ExpenseResponse])
+def get_occurrences(
+    group_id: UUID,
+    rule_id: UUID,
+    current_user: CurrentUser,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[ExpenseResponse]:
+    try:
+        expenses = list_recurring_occurrences(
+            session, group_id=group_id, rule_id=rule_id, user_id=current_user.id
+        )
+    except RecurringNotFoundError as exc:
+        raise _not_found() from exc
+    return [_expense_response(expense) for expense in expenses]
+
+
+@router.put("/{rule_id}", response_model=RecurringTransactionResponse)
+def edit_rule(
+    group_id: UUID,
+    rule_id: UUID,
+    request: RecurringTransactionUpdateRequest,
+    current_user: CurrentUser,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> RecurringTransactionResponse:
+    try:
+        rule = update_recurring_transaction(
+            session, group_id=group_id, rule_id=rule_id, current_user=current_user, request=request
+        )
+    except RecurringNotFoundError as exc:
+        raise _not_found() from exc
+    except RecurringModificationForbiddenError as exc:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Only the schedule creator or group owner can change it.",
+        ) from exc
+    except ExpenseMembersInvalidError as exc:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "The payer and every split participant must be active group members.",
+        ) from exc
+    except ExpenseSplitInvalidError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "The split is invalid.") from exc
+    except RecurringCreationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return _response(rule)
+
+
 @router.patch("/{rule_id}", response_model=RecurringTransactionResponse)
 def update_status(
     group_id: UUID,
@@ -130,6 +203,9 @@ def archive(
 
 
 def _response(rule: RecurringTransaction) -> RecurringTransactionResponse:
+    calculation = _calculate_request_split(
+        rule.amount_minor, _split_adapter.validate_python(rule.split_config)
+    )
     return RecurringTransactionResponse(
         id=rule.id,
         group_id=rule.group_id,
@@ -142,6 +218,10 @@ def _response(rule: RecurringTransaction) -> RecurringTransactionResponse:
         currency_code=rule.currency_code,
         split_type=rule.split_type,
         split=rule.split_config,
+        preview_splits=[
+            {"user_id": user_id, "amount_minor": amount}
+            for user_id, amount in calculation.amounts.items()
+        ],
         frequency=rule.frequency,
         interval_count=rule.interval_count,
         start_date=rule.start_date,

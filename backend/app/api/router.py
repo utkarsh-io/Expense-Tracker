@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.routes.activity import router as activity_router
 from app.api.routes.attachments import router as attachments_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.balances import router as balances_router
@@ -19,6 +20,7 @@ api_router.include_router(health_router)
 api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(attachments_router)
+api_router.include_router(activity_router)
 api_router.include_router(groups_router)
 api_router.include_router(invites_router)
 api_router.include_router(expense_categories_router)

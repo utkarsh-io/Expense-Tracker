@@ -49,6 +49,25 @@ class RecurringTransactionStatusRequest(BaseModel):
         return self
 
 
+class RecurringTransactionUpdateRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=200)
+    category: ExpenseCategory
+    amount_minor: int = Field(gt=0, strict=True)
+    paid_by_user_id: UUID
+    split: ExpenseSplitRequest
+    frequency: RecurrenceFrequency
+    interval_count: int = Field(ge=1, le=365, strict=True)
+    end_date: date | None = None
+
+    @field_validator("description")
+    @classmethod
+    def normalize_description(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("Description cannot be blank.")
+        return normalized
+
+
 class RecurringTransactionResponse(BaseModel):
     id: UUID
     group_id: UUID
@@ -61,6 +80,7 @@ class RecurringTransactionResponse(BaseModel):
     currency_code: str
     split_type: str
     split: ExpenseSplitRequest
+    preview_splits: list["RecurringShareResponse"]
     frequency: RecurrenceFrequency
     interval_count: int
     start_date: date
@@ -74,3 +94,8 @@ class RecurringTransactionResponse(BaseModel):
 
 class RecurringProcessResponse(BaseModel):
     generated_count: int
+
+
+class RecurringShareResponse(BaseModel):
+    user_id: UUID
+    amount_minor: int

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cityDusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4E3B59"/>
+      <stop offset="60%" stop-color="#B26569"/>
+      <stop offset="100%" stop-color="#EAA178"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#cityDusk)"/>
+  <!-- Back skyline -->
+  <rect x="60" y="110" width="60" height="190" fill="#654562" opacity="0.6"/>
+  <rect x="150" y="80" width="70" height="220" fill="#583C56" opacity="0.6"/>
+  <rect x="330" y="100" width="80" height="200" fill="#654562" opacity="0.6"/>
+  <rect x="460" y="70" width="65" height="230" fill="#583C56" opacity="0.6"/>
+  <!-- Foreground architecture -->
+  <rect x="20" y="140" width="80" height="160" rx="4" fill="#2E2437"/>
+  <rect x="110" y="100" width="90" height="200" rx="4" fill="#221A2A"/>
+  <!-- Tower spire -->
+  <polygon points="245,60 250,20 255,60" fill="#EAA178"/>
+  <rect x="220" y="60" width="60" height="240" rx="4" fill="#1C1523"/>
+  <rect x="300" y="130" width="85" height="170" rx="4" fill="#2A1F33"/>
+  <rect x="400" y="110" width="75" height="190" rx="4" fill="#221A2A"/>
+  <rect x="490" y="150" width="90" height="150" rx="4" fill="#2E2437"/>
+  <!-- Glowing warm windows -->
+  <circle cx="140" cy="130" r="3" fill="#FAD187"/>
+  <circle cx="160" cy="130" r="3" fill="#FAD187"/>
+  <circle cx="140" cy="155" r="3" fill="#FAD187"/>
+  <circle cx="160" cy="175" r="3" fill="#FAD187"/>
+  <circle cx="240" cy="100" r="3" fill="#FAD187"/>
+  <circle cx="260" cy="100" r="3" fill="#FAD187"/>
+  <circle cx="240" cy="130" r="3" fill="#FAD187"/>
+  <circle cx="330" cy="160" r="3" fill="#FAD187"/>
+  <circle cx="350" cy="180" r="3" fill="#FAD187"/>
+  <circle cx="430" cy="140" r="3" fill="#FAD187"/>
+  <circle cx="450" cy="160" r="3" fill="#FAD187"/>
+</svg>

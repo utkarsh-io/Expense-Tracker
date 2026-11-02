@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE8D3"/>
+      <stop offset="60%" stop-color="#FCE1C5"/>
+      <stop offset="100%" stop-color="#F5CBA7"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B8A8A"/>
+      <stop offset="100%" stop-color="#3F6B6B"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#72B6B6"/>
+      <stop offset="100%" stop-color="#4C9696"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#sky)"/>
+  <!-- Sun -->
+  <circle cx="340" cy="140" r="48" fill="#F39C6B" opacity="0.8"/>
+  <!-- Distant mountains / coast -->
+  <path d="M0 200 Q140 160 280 180 T600 170 L600 240 L0 240 Z" fill="#8EA99D" opacity="0.6"/>
+  <path d="M0 190 Q200 170 400 195 T600 185 L600 240 L0 240 Z" fill="#6A8778" opacity="0.7"/>
+  <!-- Sea -->
+  <rect y="210" width="600" height="90" fill="url(#sea)"/>
+  <!-- Pool terrace / deck -->
+  <path d="M0 240 L600 220 L600 300 L0 300 Z" fill="#E8D5C0"/>
+  <path d="M120 245 L480 232 L460 300 L80 300 Z" fill="url(#pool)"/>
+  <!-- Tropical Palm silhouettes -->
+  <path d="M-10 160 Q60 170 110 230 Q70 200 -10 180 Z" fill="#2E4A3D"/>
+  <path d="M0 120 Q80 135 130 190 Q80 160 0 140 Z" fill="#233B30"/>
+  <path d="M520 210 Q560 150 620 140 Q570 170 540 220 Z" fill="#233B30"/>
+  <path d="M500 240 Q550 180 620 180 Q560 210 520 250 Z" fill="#2E4A3D"/>
+</svg>

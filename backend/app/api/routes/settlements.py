@@ -25,6 +25,7 @@ from app.services.settlements import (
     SettlementInvalidError,
     create_settlement,
     delete_settlement,
+    get_settlement,
     list_settlements,
 )
 from app.storage.avatars import AvatarStorageError, AvatarStorageProtocol, get_avatar_storage
@@ -131,6 +132,25 @@ def list_group_settlements(
     except SettlementAccessRequiredError as exc:
         raise _group_not_found() from exc
     return [_settlement_response(history.group, settlement) for settlement in history.settlements]
+
+
+@router.get(
+    "/groups/{group_id}/settlements/{settlement_id}",
+    response_model=SettlementResponse,
+)
+def get_one(
+    group_id: UUID,
+    settlement_id: UUID,
+    current_user: CurrentUser,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> SettlementResponse:
+    try:
+        group, settlement = get_settlement(
+            session, group_id=group_id, settlement_id=settlement_id, user_id=current_user.id
+        )
+    except SettlementAccessRequiredError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Settlement not found.") from exc
+    return _settlement_response(group, settlement)
 
 
 @router.delete(

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <rect width="600" height="300" fill="#271E2F"/>
+  <!-- Ambient celebration lights -->
+  <circle cx="150" cy="80" r="60" fill="#934676" opacity="0.4"/>
+  <circle cx="450" cy="100" r="70" fill="#E87A5D" opacity="0.3"/>
+  <circle cx="300" cy="160" r="80" fill="#5F3B77" opacity="0.4"/>
+  <!-- Confetti ribbons & geometric sparkles -->
+  <rect x="80" y="40" width="14" height="6" rx="3" fill="#F5C058" transform="rotate(25 80 40)"/>
+  <rect x="220" y="60" width="16" height="6" rx="3" fill="#E05B6F" transform="rotate(-35 220 60)"/>
+  <rect x="380" y="45" width="14" height="6" rx="3" fill="#69C4B8" transform="rotate(45 380 45)"/>
+  <rect x="490" y="75" width="16" height="6" rx="3" fill="#F5C058" transform="rotate(-20 490 75)"/>
+  <circle cx="140" cy="140" r="4" fill="#F5C058"/>
+  <circle cx="470" cy="160" r="5" fill="#E05B6F"/>
+  <circle cx="270" cy="70" r="4" fill="#69C4B8"/>
+  <!-- Clinking Champagne Flutes -->
+  <!-- Left glass (tilted right) -->
+  <g transform="translate(260, 180) rotate(15)">
+    <path d="M-14 -70 L14 -70 L10 -15 Q0 0 -10 -15 Z" fill="#FDE7A9" opacity="0.85"/>
+    <line x1="0" y1="0" x2="0" y2="40" stroke="#E3C988" stroke-width="3"/>
+    <ellipse cx="0" cy="40" rx="16" ry="4" fill="#E3C988"/>
+  </g>
+  <!-- Right glass (tilted left) -->
+  <g transform="translate(340, 180) rotate(-15)">
+    <path d="M-14 -70 L14 -70 L10 -15 Q0 0 -10 -15 Z" fill="#FDE7A9" opacity="0.85"/>
+    <line x1="0" y1="0" x2="0" y2="40" stroke="#E3C988" stroke-width="3"/>
+    <ellipse cx="0" cy="40" rx="16" ry="4" fill="#E3C988"/>
+  </g>
+  <!-- Clink sparkle -->
+  <polygon points="300,105 304,115 315,118 304,122 300,132 296,122 285,118 296,115" fill="#FFFFFF"/>
+</svg>

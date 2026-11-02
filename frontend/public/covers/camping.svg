@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="campSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2A38"/>
+      <stop offset="60%" stop-color="#34485D"/>
+      <stop offset="100%" stop-color="#E28965"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#campSky)"/>
+  <!-- Crescent Moon / Stars -->
+  <circle cx="100" cy="60" r="18" fill="#FFF3D6"/>
+  <circle cx="107" cy="55" r="16" fill="#1E2A38"/>
+  <!-- Mountain silhouettes -->
+  <polygon points="-20,220 140,90 320,220" fill="#253545"/>
+  <polygon points="180,220 340,70 500,220" fill="#1C2733"/>
+  <polygon points="380,220 490,110 620,220" fill="#253545"/>
+  <!-- Pine trees forest line -->
+  <polygon points="20,220 40,160 60,220" fill="#152129"/>
+  <polygon points="50,220 75,150 100,220" fill="#101920"/>
+  <polygon points="500,220 525,150 550,220" fill="#101920"/>
+  <polygon points="535,220 560,160 585,220" fill="#152129"/>
+  <!-- Lake / campsite bank -->
+  <rect y="220" width="600" height="80" fill="#18231C"/>
+  <!-- A-Frame Tent -->
+  <polygon points="280,180 340,180 380,260 240,260" fill="#D36B46"/>
+  <polygon points="310,180 340,180 380,260 310,260" fill="#BA5533"/>
+  <polygon points="290,260 310,210 330,260" fill="#FFF2D6"/> <!-- Tent opening -->
+  <!-- Campfire glow -->
+  <circle cx="410" cy="255" r="16" fill="#F7A13B" opacity="0.4"/>
+  <polygon points="405,260 410,242 415,260" fill="#E85D22"/>
+  <polygon points="408,260 412,248 416,260" fill="#F7CA45"/>
+</svg>

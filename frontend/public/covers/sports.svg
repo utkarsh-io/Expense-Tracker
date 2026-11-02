@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <rect width="600" height="300" fill="#1C402E"/>
+  <!-- Pitch green field lines -->
+  <rect x="40" y="30" width="520" height="240" rx="6" stroke="#FFFFFF" stroke-width="3" fill="#25553D" opacity="0.95"/>
+  <line x1="300" y1="30" x2="300" y2="270" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="300" cy="150" r="50" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  <circle cx="300" cy="150" r="4" fill="#FFFFFF"/>
+  <!-- Penalty boxes -->
+  <rect x="40" y="90" width="70" height="120" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  <rect x="490" y="90" width="70" height="120" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  <!-- Soccer Ball -->
+  <circle cx="240" cy="130" r="24" fill="#FFFFFF" stroke="#333333" stroke-width="2"/>
+  <polygon points="240,118 250,126 246,138 234,138 230,126" fill="#222222"/>
+</svg>

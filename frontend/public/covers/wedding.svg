@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <rect width="600" height="300" fill="#FAF5F0"/>
+  <!-- Delicate botanical archway -->
+  <path d="M180 300 Q180 80 300 80 Q420 80 420 300" stroke="#C4B097" stroke-width="4" fill="none"/>
+  <!-- Floral clusters -->
+  <!-- Left arch flowers -->
+  <circle cx="190" cy="180" r="14" fill="#E8B4B8"/>
+  <circle cx="178" cy="195" r="12" fill="#F4DCD6"/>
+  <circle cx="205" cy="192" r="10" fill="#D29197"/>
+  <circle cx="180" cy="165" r="8" fill="#7A9A85"/>
+  <!-- Top arch flowers -->
+  <circle cx="300" cy="80" r="18" fill="#E8B4B8"/>
+  <circle cx="280" cy="86" r="14" fill="#F4DCD6"/>
+  <circle cx="320" cy="88" r="14" fill="#E59FA5"/>
+  <circle cx="300" cy="62" r="9" fill="#7A9A85"/>
+  <!-- Right arch flowers -->
+  <circle cx="410" cy="190" r="14" fill="#E8B4B8"/>
+  <circle cx="422" cy="205" r="12" fill="#F4DCD6"/>
+  <circle cx="396" cy="202" r="10" fill="#D29197"/>
+  <circle cx="420" cy="175" r="8" fill="#7A9A85"/>
+  <!-- Intertwined gold rings in center -->
+  <circle cx="292" cy="185" r="22" stroke="#D4AF37" stroke-width="4" fill="none"/>
+  <circle cx="312" cy="185" r="22" stroke="#E6C86E" stroke-width="4" fill="none"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyRoad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCD5A4"/>
+      <stop offset="70%" stop-color="#FCE6C8"/>
+      <stop offset="100%" stop-color="#F2D7B3"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#skyRoad)"/>
+  <!-- Golden hour sun -->
+  <circle cx="300" cy="150" r="60" fill="#E96F4B"/>
+  <!-- Canyons / Mountains -->
+  <polygon points="0,210 110,130 220,210" fill="#C86A4B"/>
+  <polygon points="160,210 270,110 390,210" fill="#AF5337"/>
+  <polygon points="330,210 440,120 560,210" fill="#C86A4B"/>
+  <polygon points="460,210 540,140 600,210" fill="#99462E"/>
+  <!-- Desert ground -->
+  <rect y="200" width="600" height="100" fill="#E5AA70"/>
+  <!-- Highway extending to horizon -->
+  <polygon points="285,190 315,190 480,300 120,300" fill="#4A4E58"/>
+  <!-- Road yellow dashed line -->
+  <polygon points="298,190 302,190 305,300 295,300" fill="#F7CA45" stroke="#F7CA45" stroke-dasharray="14 12"/>
+  <!-- Road side barrier posts -->
+  <circle cx="300" cy="180" r="10" fill="none"/>
+</svg>

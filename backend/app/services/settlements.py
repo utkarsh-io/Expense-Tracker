@@ -128,6 +128,25 @@ def list_settlements(
     return SettlementHistory(group=group, settlements=settlements)
 
 
+def get_settlement(
+    session: Session, *, group_id: UUID, settlement_id: UUID, user_id: UUID
+) -> tuple[Group, Settlement]:
+    row = session.execute(
+        select(Group, Settlement)
+        .join(Settlement, Settlement.group_id == Group.id)
+        .join(GroupMember, GroupMember.group_id == Group.id)
+        .where(
+            Group.id == group_id,
+            Settlement.id == settlement_id,
+            GroupMember.user_id == user_id,
+            GroupMember.status == MembershipStatus.ACTIVE,
+        )
+    ).one_or_none()
+    if row is None:
+        raise SettlementAccessRequiredError
+    return row
+
+
 def delete_settlement(
     session: Session,
     *,

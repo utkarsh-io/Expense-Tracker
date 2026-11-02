@@ -19,7 +19,10 @@ from app.schemas.expenses import (
     PercentageSplitRequest,
     SharesSplitRequest,
 )
-from app.schemas.recurring import RecurringTransactionCreateRequest
+from app.schemas.recurring import (
+    RecurringTransactionCreateRequest,
+    RecurringTransactionUpdateRequest,
+)
 from app.services.expenses import (
     ExpenseMembersInvalidError,
     ExpenseSplitInvalidError,
@@ -107,6 +110,84 @@ def list_recurring_transactions(
             .order_by(RecurringTransaction.created_at.desc())
         )
     )
+
+
+def get_recurring_transaction(
+    session: Session, *, group_id: UUID, rule_id: UUID, user_id: UUID
+) -> RecurringTransaction:
+    if _accessible_group(session, group_id=group_id, user_id=user_id) is None:
+        raise RecurringNotFoundError
+    rule = session.scalar(
+        select(RecurringTransaction).where(
+            RecurringTransaction.id == rule_id,
+            RecurringTransaction.group_id == group_id,
+            RecurringTransaction.status != RecurringStatus.ARCHIVED.value,
+        )
+    )
+    if rule is None:
+        raise RecurringNotFoundError
+    return rule
+
+
+def list_recurring_occurrences(
+    session: Session, *, group_id: UUID, rule_id: UUID, user_id: UUID
+) -> list[Expense]:
+    get_recurring_transaction(session, group_id=group_id, rule_id=rule_id, user_id=user_id)
+    return list(
+        session.scalars(
+            select(Expense)
+            .where(Expense.group_id == group_id, Expense.recurring_rule_id == rule_id)
+            .order_by(Expense.recurrence_date.desc(), Expense.id.desc())
+            .limit(20)
+        )
+    )
+
+
+def update_recurring_transaction(
+    session: Session,
+    *,
+    group_id: UUID,
+    rule_id: UUID,
+    current_user: User,
+    request: RecurringTransactionUpdateRequest,
+) -> RecurringTransaction:
+    rule = _manageable_rule(
+        session, group_id=group_id, rule_id=rule_id, user_id=current_user.id
+    )
+    if request.end_date is not None and request.end_date < rule.start_date:
+        raise RecurringCreationError("End date cannot be before the original start date.")
+    calculation = _calculate_request_split(request.amount_minor, request.split)
+    _ensure_active_members(
+        session,
+        group_id=group_id,
+        user_ids=set(calculation.amounts) | {request.paid_by_user_id},
+    )
+    rule.description = request.description
+    rule.category = request.category.value
+    rule.amount_minor = request.amount_minor
+    rule.paid_by_user_id = request.paid_by_user_id
+    rule.split_type = calculation.split_type
+    rule.split_config = request.split.model_dump(mode="json")
+    rule.frequency = request.frequency.value
+    rule.interval_count = request.interval_count
+    rule.end_date = request.end_date
+    rule.next_due_date = (
+        next_occurrence(
+            rule.last_generated_date,
+            start_date=rule.start_date,
+            frequency=request.frequency,
+            interval_count=request.interval_count,
+        )
+        if rule.last_generated_date is not None
+        else rule.start_date
+    )
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise RecurringCreationError("The schedule could not be updated.") from exc
+    session.refresh(rule)
+    return rule
 
 
 def set_recurring_status(
