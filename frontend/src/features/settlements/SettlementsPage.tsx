@@ -18,6 +18,7 @@ import { ErrorMessage } from '../../components/ui/ErrorMessage'
 export function SettlementsPage() {
   const { groupId = '' } = useParams()
   const [mutationError, setMutationError] = useState<string | null>(null)
+  const [recordingKey, setRecordingKey] = useState<string | null>(null)
 
   const state = useAsync(async () => {
     const [group, balances, suggestions, history] = await Promise.all([
@@ -30,6 +31,8 @@ export function SettlementsPage() {
   }, [groupId])
 
   const record = async (suggestion: SettlementSuggestion) => {
+    if (recordingKey) return
+    setRecordingKey(`${suggestion.from_user_id}-${suggestion.to_user_id}`)
     setMutationError(null)
     try {
       await api.createSettlement(groupId, {
@@ -42,6 +45,8 @@ export function SettlementsPage() {
       state.reload()
     } catch (error) {
       setMutationError(error instanceof Error ? error.message : 'Could not record repayment.')
+    } finally {
+      setRecordingKey(null)
     }
   }
 
@@ -49,7 +54,7 @@ export function SettlementsPage() {
     <AppLayout nav={false}>
       <BackHeader title="Repayments" />
       <StatusView loading={state.loading} error={state.error} onRetry={state.reload}>
-        {state.data && <SettlementContent data={state.data} onRecord={record} />}
+        {state.data && <SettlementContent data={state.data} onRecord={record} recordingKey={recordingKey} />}
       </StatusView>
       <ErrorMessage error={mutationError} />
     </AppLayout>
@@ -59,6 +64,7 @@ export function SettlementsPage() {
 export function SettlementContent({
   data,
   onRecord,
+  recordingKey,
 }: {
   data: {
     group: GroupDetail
@@ -73,6 +79,7 @@ export function SettlementContent({
     }[]
   }
   onRecord: (suggestion: SettlementSuggestion) => void
+  recordingKey: string | null
 }) {
   const member = (id: string) => data.group.members.find((item) => item.user_id === id)
 
@@ -85,7 +92,7 @@ export function SettlementContent({
             ? 'Settle with fewer transfers'
             : 'This group is settled'}
         </h1>
-        <strong>{data.suggestions.settlements.length} transfers</strong>
+        <strong>{data.suggestions.settlements.length} {data.suggestions.settlements.length === 1 ? 'transfer' : 'transfers'}</strong>
         <p>Suggestions update automatically after a repayment is recorded.</p>
       </section>
 
@@ -99,17 +106,21 @@ export function SettlementContent({
               key={`${item.from_user_id}-${item.to_user_id}`}
             >
               <div className="settlement-route">
-                {from && <Avatar person={from} />}
-                <span>
-                  <b>{from?.display_name ?? 'Member'}</b>
-                  <small>pays</small>
-                </span>
-                <ChevronRight />
-                {to && <Avatar person={to} />}
-                <span>
-                  <b>{to?.display_name ?? 'Member'}</b>
-                  <small>receives</small>
-                </span>
+                <div className="settlement-person">
+                  {from && <Avatar person={from} />}
+                  <span className="settlement-person-copy">
+                    <b>{from?.display_name ?? 'Member'}</b>
+                    <small>pays</small>
+                  </span>
+                </div>
+                <ChevronRight className="settlement-direction" size={18} aria-hidden="true" />
+                <div className="settlement-person">
+                  {to && <Avatar person={to} />}
+                  <span className="settlement-person-copy">
+                    <b>{to?.display_name ?? 'Member'}</b>
+                    <small>receives</small>
+                  </span>
+                </div>
               </div>
               <strong>{formatMoney(item.amount_minor, data.group.currency_code)}</strong>
               <div className="card-actions single-action">
@@ -122,9 +133,10 @@ export function SettlementContent({
                 <button
                   className="primary-button"
                   type="button"
+                  disabled={recordingKey !== null}
                   onClick={() => onRecord(item)}
                 >
-                  Mark as paid
+                  {recordingKey === `${item.from_user_id}-${item.to_user_id}` ? 'Recording…' : 'Mark as paid'}
                 </button>
               </div>
             </article>

@@ -9,3 +9,6 @@ __pycache__/
 node_modules/
 .env.local
 .codex/
+profile-preview.*
+scripts/build_dashboard_mockup.py
+scripts/build_showcase.py

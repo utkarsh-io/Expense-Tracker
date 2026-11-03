@@ -173,7 +173,7 @@ function BalancesView({ group, summary }: { group: GroupDetail; summary: GroupSu
         <span className="summary-illustration">
           <CircleDollarSign size={24} />
         </span>
-        <span>
+        <span className="balance-summary-copy">
           <small>Your position</small>
           <strong>
             {net >= 0 ? 'You are owed ' : 'You owe '}

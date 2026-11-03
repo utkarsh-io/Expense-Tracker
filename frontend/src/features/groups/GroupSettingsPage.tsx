@@ -58,6 +58,8 @@ function GroupSettingsForm({
   const [icon, setIcon] = useState(group.icon_key)
   const [invite, setInvite] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [creatingInvite, setCreatingInvite] = useState(false)
+  const [inviteError, setInviteError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -65,19 +67,28 @@ function GroupSettingsForm({
   const isOwner = group.current_user_role === 'owner'
 
   const createInvite = async () => {
-    setError(null)
+    if (creatingInvite || invite) return
+    setCreatingInvite(true)
+    setInviteError(null)
     try {
       const created = await api.createInvite(group.id)
       setInvite(created.token)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not create invite.')
+      setInviteError(reason instanceof Error ? reason.message : 'Could not create invite.')
+    } finally {
+      setCreatingInvite(false)
     }
   }
 
   const copyInvite = async () => {
     if (!inviteUrl) return
-    await navigator.clipboard.writeText(inviteUrl)
-    setCopied(true)
+    setInviteError(null)
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      setCopied(true)
+    } catch {
+      setInviteError('Could not copy the link. Please copy it from the text above.')
+    }
   }
 
   const save = async () => {
@@ -147,9 +158,9 @@ function GroupSettingsForm({
   }
 
   return (
-    <>
+    <div className="group-settings-page">
       <section className="settings-hero">
-        <div className="group-cover-preview" style={{ width: '100%', maxHeight: 150, marginBottom: 12 }}>
+        <div className="group-cover-preview">
           <img src={groupCovers[icon] || groupCovers.default} alt={groupCoverNames[icon]} />
           <span className="cover-badge">
             {groupIcons[icon]} {groupCoverNames[icon]}
@@ -157,12 +168,18 @@ function GroupSettingsForm({
         </div>
         <div>
           <h1>{name}</h1>
-          <p>{group.members.length} members · {group.currency_code}</p>
+          <p>{group.members.length} members <span aria-hidden="true">·</span> Currency: {group.currency_code}</p>
         </div>
       </section>
 
       {isOwner && (
         <>
+          <div className="section-title compact settings-details-title">
+            <div>
+              <p className="eyebrow">Appearance</p>
+              <h2>Group details</h2>
+            </div>
+          </div>
           <div className="icon-picker compact-icons">
             {groupIconOptions.map((key) => (
               <button
@@ -189,7 +206,7 @@ function GroupSettingsForm({
           </section>
 
           {error && <p className="form-error">{error}</p>}
-          <button className="secondary-button" style={{ marginTop: 12 }} type="button" disabled={saving} onClick={save}>
+          <button className="primary-button settings-save-button" type="button" disabled={saving} onClick={save}>
             {saving ? 'Saving changes…' : 'Save group details'}
           </button>
         </>
@@ -214,11 +231,12 @@ function GroupSettingsForm({
                 {copied ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy</>}
               </button>
             ) : (
-              <button className="secondary-button" type="button" onClick={createInvite}>
-                Create link
+              <button className="secondary-button" type="button" onClick={createInvite} disabled={creatingInvite} aria-busy={creatingInvite}>
+                {creatingInvite ? 'Creating link' : 'Create link'}
               </button>
             )}
           </div>
+          {inviteError && <p className="form-error" role="alert">{inviteError}</p>}
         </section>
       )}
 
@@ -284,7 +302,7 @@ function GroupSettingsForm({
           {group.members.map((member) => (
             <article key={member.user_id}>
               <Avatar person={member} />
-              <span>
+              <span className="member-admin-copy">
                 <b>{member.display_name}</b>
                 <small>{member.role}</small>
               </span>
@@ -308,6 +326,6 @@ function GroupSettingsForm({
           Leave group
         </button>
       </section>
-    </>
+    </div>
   )
 }

@@ -52,7 +52,7 @@ class Settings(BaseSettings):
         validation_alias="AVATAR_URL_EXPIRE_SECONDS",
     )
     cors_allowed_origins: str = Field(
-        default="http://localhost:5173",
+        default="http://localhost:5173,http://127.0.0.1:5173",
         validation_alias="CORS_ALLOWED_ORIGINS",
     )
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
