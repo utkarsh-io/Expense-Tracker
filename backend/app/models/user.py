@@ -32,7 +32,7 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     email: Mapped[str] = mapped_column(String(320))
     display_name: Mapped[str] = mapped_column(String(100))
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=true())
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     avatar_object_key: Mapped[str | None] = mapped_column(String(512))

@@ -14,6 +14,10 @@ class LoginRequest(BaseModel):
     password: SecretStr = Field(min_length=1, max_length=128)
 
 
+class GoogleCredentialRequest(BaseModel):
+    credential: str = Field(min_length=20, max_length=10000)
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

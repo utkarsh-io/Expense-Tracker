@@ -56,6 +56,7 @@ class Settings(BaseSettings):
         validation_alias="CORS_ALLOWED_ORIGINS",
     )
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    google_client_id: str | None = Field(default=None, validation_alias="GOOGLE_CLIENT_ID")
     gemini_model: str = Field(
         default="gemini-3.5-flash-lite",
         validation_alias="GEMINI_MODEL",

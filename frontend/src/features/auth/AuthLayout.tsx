@@ -26,10 +26,12 @@ export function AuthLayout({
   children,
   title,
   subtitle,
+  minimalHeader = false,
 }: {
   children: ReactNode
   title: string
   subtitle: string
+  minimalHeader?: boolean
 }) {
   const [currentSlide, setCurrentSlide] = useState(0)
 
@@ -144,12 +146,14 @@ export function AuthLayout({
 
         {/* Right Side: Form Card */}
         <div className="auth-form-panel">
-          <div className="auth-mobile-header">
-            <Brand />
-          </div>
+          {!minimalHeader && (
+            <div className="auth-mobile-header">
+              <Brand />
+            </div>
+          )}
 
           <div className="auth-form-header">
-            <p className="auth-eyebrow">hisab account</p>
+            {!minimalHeader && <p className="auth-eyebrow">hisab account</p>}
             <h1>{title}</h1>
             <p className="auth-form-sub">{subtitle}</p>
           </div>

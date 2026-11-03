@@ -71,7 +71,6 @@ export function ActivityPage() {
   return (
     <>
       <BackHeader title="Activity" fallback="/" />
-    <header className="page-title"><p className="eyebrow">Across your groups</p><h1>Activity</h1><p>Every expense and income entry in one place.</p></header>
     <label className="activity-search"><Search size={19} /><input value={search} onChange={event => { setSearch(event.target.value); setOffset(0); setItems([]) }} placeholder="Search by name or category" aria-label="Search activity" /></label>
     <div className="activity-filters"><select aria-label="Filter by group" value={groupId} onChange={event => filter(event.target.value, type)}><option value="">All groups</option>{groups.data?.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select><select aria-label="Filter by type" value={type} onChange={event => filter(groupId, event.target.value as '' | TransactionType)}><option value="">All entries</option><option value="expense">Expenses</option><option value="income">Income</option></select></div>
     {loading && offset === 0 ? <StatusView loading error={null} onRetry={() => setRetry(value => value + 1)}>{null}</StatusView> : error && offset === 0 ? <StatusView loading={false} error={error} onRetry={() => setRetry(value => value + 1)}>{null}</StatusView> : <>

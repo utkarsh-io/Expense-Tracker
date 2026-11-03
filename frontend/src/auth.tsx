@@ -6,6 +6,7 @@ type AuthContextValue = {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  googleLogin: (credential: string) => Promise<void>
   register: (displayName: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   setUser: (user: User) => void
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     login: async (email, password) => { const session = await api.login({ email, password }); setUserState(session.user) },
+    googleLogin: async (credential) => { const session = await api.googleLogin(credential); setUserState(session.user) },
     register: async (displayName, email, password) => { await api.register({ display_name: displayName, email, password }); const session = await api.login({ email, password }); setUserState(session.user) },
     logout: async () => { try { await api.logout() } finally { setUserState(null); setAccessToken(null) } },
     setUser: setUserState,

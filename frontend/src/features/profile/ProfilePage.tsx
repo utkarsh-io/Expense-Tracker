@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Check, LogOut, Pencil, Trash2, X } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth'
 import { AppLayout } from '../../components/layout/AppLayout'
 import { ErrorMessage } from '../../components/ui/ErrorMessage'
+import { GoogleSignInButton } from '../auth/GoogleSignInButton'
 
 export function ProfilePage() {
   const { user, setUser, logout } = useAuth()
@@ -18,6 +19,21 @@ export function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
   const [removingAvatar, setRemovingAvatar] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [googleConnected, setGoogleConnected] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    api.googleStatus().then(({ connected }) => setGoogleConnected(connected)).catch(() => setGoogleConnected(null))
+  }, [])
+
+  const connectGoogle = async (credential: string) => {
+    setError(null)
+    try {
+      await api.linkGoogle(credential)
+      setGoogleConnected(true)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not connect Google.')
+    }
+  }
 
   if (!user) return null
 
@@ -211,6 +227,14 @@ export function ProfilePage() {
             <LogOut size={16} />
           </span>
         </button>
+      </section>
+
+      <section className="settings-card" style={{ marginTop: 20, padding: 20 }}>
+        <strong>Google sign-in</strong>
+        <p style={{ margin: '6px 0 14px', color: 'var(--muted)' }}>
+          {googleConnected ? 'Connected. You can sign in with Google.' : 'Connect your Google account to use it for sign-in.'}
+        </p>
+        {googleConnected === false && <GoogleSignInButton onCredential={connectGoogle} onError={setError} text="signin_with" />}
       </section>
 
       {saved && (

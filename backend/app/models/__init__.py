@@ -8,6 +8,7 @@ from app.models.recurring import RecurringTransaction
 from app.models.refresh_token import RefreshToken
 from app.models.settlement import Settlement
 from app.models.user import User
+from app.models.user_identity import UserIdentity
 
 __all__ = [
     "Expense",
@@ -20,4 +21,5 @@ __all__ = [
     "Settlement",
     "TransactionAttachment",
     "User",
+    "UserIdentity",
 ]

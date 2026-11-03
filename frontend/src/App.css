@@ -533,24 +533,32 @@ button {
   box-shadow: 0 0 0 3px rgba(192, 64, 42, 0.12);
 }
 
-.password-input-wrapper {
+.password-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
-.password-input-wrapper input {
-  padding-right: 42px;
+.password-input-wrap input {
+  padding-right: 52px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 10px;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
   background: transparent;
   border: 0;
+  border-radius: 8px;
   color: var(--muted);
   cursor: pointer;
-  padding: 4px;
+  padding: 0;
 }
 
 .auth-checkbox-row {
@@ -591,6 +599,74 @@ button {
   text-align: center;
   font-size: 12px;
   color: var(--muted);
+}
+
+.auth-footer-text a {
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-footer-text a:hover {
+  color: var(--accent-hover);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.google-button svg {
+  flex: none;
+}
+
+.google-button:hover {
+  background: var(--panel-soft);
+  border-color: var(--muted);
+}
+
+.auth-google-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+
+.auth-google-status {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ==========================================================================

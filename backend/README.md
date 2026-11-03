@@ -231,3 +231,17 @@ APIs return short-lived signed URLs after checking active group membership.
 transaction type. Gemini reads the bill or payment screenshot and returns the same editable draft
 used by text and voice entry. The image is uploaded to Object Storage only after the user reviews
 and saves the transaction.
+
+## Google sign-in
+
+Create a Google OAuth **Web application** client and add the frontend origin to its authorized
+JavaScript origins. Put only the public client ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in
+`frontend/.env.local` as `VITE_GOOGLE_CLIENT_ID`. No client secret or redirect URI is needed for
+the Google Identity Services button used here. Apply migration `0012_google_identities` with
+`alembic upgrade head` before using the endpoints.
+
+The browser sends Google's ID credential to `POST /auth/google`. FastAPI verifies it and issues
+the app's normal access and refresh tokens. A new Google user has no password. If the email
+already belongs to a password account, sign in with the password and connect Google in Profile;
+the API will not merge accounts based on email alone. The connection uses
+`POST /auth/google/link` and `GET /auth/google/status`.

@@ -179,6 +179,13 @@ export const api = {
     setAccessToken(result.access_token)
     return result
   },
+  googleLogin: async (credential: string) => {
+    const result = await request<TokenResponse>('/auth/google', { method: 'POST', body: json({ credential }) }, { auth: false })
+    setAccessToken(result.access_token)
+    return result
+  },
+  googleStatus: () => request<{ connected: boolean }>('/auth/google/status'),
+  linkGoogle: (credential: string) => request<void>('/auth/google/link', { method: 'POST', body: json({ credential }) }),
   logout: async () => { await request<void>('/auth/logout', { method: 'POST' }); setAccessToken(null) },
   getMe: () => request<User>('/users/me'),
   updateMe: (display_name: string) => request<User>('/users/me', { method: 'PATCH', body: json({ display_name }) }),

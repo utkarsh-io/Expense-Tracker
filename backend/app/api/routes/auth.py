@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.dependencies.auth import CurrentUser
 from app.core.config import get_settings
 from app.db.session import get_db_session
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
+from app.schemas.auth import GoogleCredentialRequest, LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.users import UserResponse
 from app.services.auth import (
     AuthenticationResult,
@@ -16,6 +17,14 @@ from app.services.auth import (
     register_user,
     revoke_refresh_token,
     rotate_refresh_token,
+)
+from app.services.google_auth import (
+    GoogleAccountConflictError,
+    GoogleAuthError,
+    google_is_linked,
+    google_sign_in,
+    link_google,
+    verify_google_credential,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -79,6 +88,43 @@ def refresh(
 
     _set_refresh_cookie(response, result.refresh_token)
     return _token_response(result)
+
+
+@router.post("/google", response_model=TokenResponse)
+def google_login(
+    request: GoogleCredentialRequest,
+    response: Response,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> TokenResponse:
+    try:
+        result = google_sign_in(session, verify_google_credential(request.credential))
+    except GoogleAccountConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    _set_refresh_cookie(response, result.refresh_token)
+    return _token_response(result)
+
+
+@router.get("/google/status")
+def google_status(
+    current_user: CurrentUser, session: Annotated[Session, Depends(get_db_session)]
+) -> dict[str, bool]:
+    return {"connected": google_is_linked(session, current_user.id)}
+
+
+@router.post("/google/link", status_code=204)
+def connect_google(
+    request: GoogleCredentialRequest,
+    current_user: CurrentUser,
+    session: Annotated[Session, Depends(get_db_session)],
+) -> None:
+    try:
+        link_google(session, current_user, verify_google_credential(request.credential))
+    except GoogleAccountConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except GoogleAuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

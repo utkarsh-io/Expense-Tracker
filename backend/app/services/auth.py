@@ -69,7 +69,9 @@ def register_user(
 
 def authenticate_user(session: Session, *, email: str, password: str) -> AuthenticationResult:
     user = session.scalar(select(User).where(User.email == normalize_email(email)))
-    password_hash = user.password_hash if user is not None else DUMMY_PASSWORD_HASH
+    password_hash = (
+        user.password_hash if user is not None and user.password_hash else DUMMY_PASSWORD_HASH
+    )
     password_matches = verify_password(password, password_hash)
 
     if user is None or not password_matches or not user.is_active:
@@ -137,3 +139,7 @@ def _create_authenticated_session(session: Session, user: User) -> Authenticatio
         refresh_token=raw_refresh_token,
         access_token_expires_in=settings.access_token_expire_minutes * 60,
     )
+
+
+def create_authenticated_session(session: Session, user: User) -> AuthenticationResult:
+    return _create_authenticated_session(session, user)

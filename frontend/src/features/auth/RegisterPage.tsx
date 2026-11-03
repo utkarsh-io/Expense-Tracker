@@ -4,9 +4,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth'
 import { ErrorMessage } from '../../components/ui/ErrorMessage'
 import { AuthLayout } from './AuthLayout'
+import { GoogleSignInButton } from './GoogleSignInButton'
 
 export function RegisterPage() {
-  const { register } = useAuth()
+  const { register, googleLogin } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [displayName, setDisplayName] = useState('')
@@ -32,10 +33,24 @@ export function RegisterPage() {
     }
   }
 
+  const onGoogleCredential = async (credential: string) => {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await googleLogin(credential)
+      navigate(next)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not continue with Google.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <AuthLayout
-      title="Create account."
+      title="Create account"
       subtitle="Start sharing bills with friends, flatmates, and trips."
+      minimalHeader
     >
       <form className="auth-form" onSubmit={submit}>
         <label className="field">
@@ -90,6 +105,9 @@ export function RegisterPage() {
         <button className="primary-button full-button" type="submit" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account →'}
         </button>
+
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton onCredential={onGoogleCredential} onError={setError} text="signup_with" />
 
         <p className="auth-footer-text">
           Already have an account?{' '}
