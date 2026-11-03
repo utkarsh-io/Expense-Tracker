@@ -8,6 +8,7 @@ __pycache__/
 .neon
 node_modules/
 .env.local
+.env.render
 .codex/
 profile-preview.*
 scripts/build_dashboard_mockup.py

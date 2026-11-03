@@ -96,7 +96,7 @@ function ExpenseDetails({ group, expense }: { group: GroupDetail; expense: Expen
         <h2>{income ? 'Received by' : 'Paid by'}</h2>
         <article className="person-amount-card">
           {payer && <Avatar person={payer} size="lg" />}
-          <span>
+          <span className="person-amount-copy">
             <b>{payer?.display_name ?? 'Unknown member'}</b>
             <small>{income ? 'Received for the group' : 'Paid for the group'}</small>
           </span>
@@ -117,7 +117,7 @@ function ExpenseDetails({ group, expense }: { group: GroupDetail; expense: Expen
             return (
               <article key={share.user_id}>
                 {member && <Avatar person={member} />}
-                <span>
+                <span className="split-person-copy">
                   <b>{member?.display_name ?? 'Former member'}</b>
                   <small>{income ? 'income share' : `${expense.split_type} split`}</small>
                 </span>

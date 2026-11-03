@@ -6,7 +6,6 @@ import { formatMoney } from '../../presenters'
 import { Avatar } from '../../components/ui/Avatar'
 import { AppLayout } from '../../components/layout/AppLayout'
 import { StatusView } from '../../components/ui/StatusView'
-import { Brand } from '../../components/ui/Brand'
 
 export function RequestsPage() {
   const state = useAsync(async () => {
@@ -27,8 +26,6 @@ export function RequestsPage() {
   return (
     <AppLayout>
       <header className="page-title">
-        <Brand compact />
-        <p className="eyebrow">Money in motion</p>
         <h1>Repayments</h1>
         <p>Every suggested transfer across your active groups.</p>
       </header>

@@ -16,9 +16,11 @@ import { AppLayout } from '../../components/layout/AppLayout'
 import { BackHeader } from '../../components/ui/BackHeader'
 import { StatusView } from '../../components/ui/StatusView'
 import { ErrorMessage } from '../../components/ui/ErrorMessage'
-import { categoryIcons } from '../../presenters'
+import { categoryIcons, formatMoney } from '../../presenters'
 
 export type TransactionKind = 'expense' | 'income' | 'transfer'
+
+export const minorToAmountInput = (amountMinor: number) => (amountMinor / 100).toFixed(2)
 
 export function buildSplit(
   type: string,
@@ -29,15 +31,17 @@ export function buildSplit(
   if (type === 'exact') {
     return {
       type: 'exact',
-      shares: selected.map((user_id, index) => ({
-        user_id,
-        amount_minor: Number(
-          values[user_id] ||
-            (index === selected.length - 1
+      shares: selected.map((user_id, index) => {
+        const enteredAmount = values[user_id]
+        return {
+          user_id,
+          amount_minor: enteredAmount !== undefined && enteredAmount !== ''
+            ? Math.round(Number(enteredAmount) * 100)
+            : index === selected.length - 1
               ? amountMinor - Math.floor(amountMinor / selected.length) * (selected.length - 1)
-              : Math.floor(amountMinor / selected.length)),
-        ),
-      })),
+              : Math.floor(amountMinor / selected.length),
+        }
+      }),
     }
   }
   if (type === 'percentage') {
@@ -154,7 +158,7 @@ export function TransactionForm({
     Object.fromEntries(
       editing?.splits.map((item) => [
         item.user_id,
-        editing.split_type === 'exact' ? String(item.amount_minor) : String(item.split_value),
+        editing.split_type === 'exact' ? minorToAmountInput(item.amount_minor) : String(item.split_value),
       ]) ?? [],
     ),
   )
@@ -218,7 +222,7 @@ export function TransactionForm({
         setSelected(draft.split.shares.map((item) => item.user_id))
         setValues(
           Object.fromEntries(
-            draft.split.shares.map((item) => [item.user_id, String(item.amount_minor)]),
+            draft.split.shares.map((item) => [item.user_id, minorToAmountInput(item.amount_minor)]),
           ),
         )
       } else if (draft.split.type === 'percentage') {
@@ -386,6 +390,10 @@ export function TransactionForm({
         onSaved(`/groups/${group.id}/settlements`)
       } else {
         if (!selected.length) throw new Error('Select at least one participant.')
+        const split = buildSplit(splitMode, selected, values, amountMinor)
+        if (split.type === 'exact' && split.shares.reduce((total, share) => total + share.amount_minor, 0) !== amountMinor) {
+          throw new Error(`Exact amounts must add up to ${formatMoney(amountMinor, group.currency_code)}.`)
+        }
         const body = {
           transaction_type: kind,
           description,
@@ -393,7 +401,7 @@ export function TransactionForm({
           amount_minor: amountMinor,
           paid_by_user_id: payer,
           expense_date: date,
-          split: buildSplit(splitMode, selected, values, amountMinor),
+          split,
         }
         if (recurring && !editing) {
           await api.createRecurring(group.id, {
@@ -701,7 +709,7 @@ export function TransactionForm({
                     className="split-input"
                     type="number"
                     min="0"
-                    step={splitMode === 'percentage' ? '.01' : '1'}
+                    step={splitMode === 'percentage' || splitMode === 'exact' ? '.01' : '1'}
                     value={values[member.user_id] ?? ''}
                     onChange={(event) =>
                       setValues((current) => ({
@@ -713,7 +721,7 @@ export function TransactionForm({
                       splitMode === 'percentage'
                         ? '%'
                         : splitMode === 'exact'
-                          ? 'minor units'
+                          ? `Amount (${group.currency_code})`
                           : 'shares'
                     }
                   />
