@@ -54,20 +54,21 @@ def register(
 
 @router.post("/login", response_model=TokenResponse)
 def login(
-    request: LoginRequest,
+    payload: LoginRequest,
+    request: Request,
     response: Response,
     session: Annotated[Session, Depends(get_db_session)],
 ) -> TokenResponse:
     try:
         result = authenticate_user(
             session,
-            email=str(request.email),
-            password=request.password.get_secret_value(),
+            email=str(payload.email),
+            password=payload.password.get_secret_value(),
         )
     except InvalidCredentialsError as exc:
         raise _invalid_credentials_response() from exc
 
-    _set_refresh_cookie(response, result.refresh_token)
+    _set_refresh_cookie(response, result.refresh_token, request)
     return _token_response(result)
 
 
@@ -86,23 +87,24 @@ def refresh(
     except InvalidRefreshTokenError as exc:
         raise _invalid_refresh_response() from exc
 
-    _set_refresh_cookie(response, result.refresh_token)
+    _set_refresh_cookie(response, result.refresh_token, request)
     return _token_response(result)
 
 
 @router.post("/google", response_model=TokenResponse)
 def google_login(
-    request: GoogleCredentialRequest,
+    payload: GoogleCredentialRequest,
+    request: Request,
     response: Response,
     session: Annotated[Session, Depends(get_db_session)],
 ) -> TokenResponse:
     try:
-        result = google_sign_in(session, verify_google_credential(request.credential))
+        result = google_sign_in(session, verify_google_credential(payload.credential))
     except GoogleAccountConflictError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except GoogleAuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
-    _set_refresh_cookie(response, result.refresh_token)
+    _set_refresh_cookie(response, result.refresh_token, request)
     return _token_response(result)
 
 
@@ -136,7 +138,7 @@ def logout(
     raw_token = request.cookies.get(REFRESH_COOKIE_NAME)
     if raw_token is not None:
         revoke_refresh_token(session, raw_token)
-    _delete_refresh_cookie(response)
+    _delete_refresh_cookie(response, request)
 
 
 def _token_response(result: AuthenticationResult) -> TokenResponse:
@@ -147,24 +149,28 @@ def _token_response(result: AuthenticationResult) -> TokenResponse:
     )
 
 
-def _set_refresh_cookie(response: Response, token: str) -> None:
+def _refresh_cookie_path(request: Request) -> str:
+    return "/api/auth" if request.url.path.startswith("/api/auth/") else REFRESH_COOKIE_PATH
+
+
+def _set_refresh_cookie(response: Response, token: str, request: Request) -> None:
     settings = get_settings()
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
         value=token,
         max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-        path=REFRESH_COOKIE_PATH,
+        path=_refresh_cookie_path(request),
         secure=settings.refresh_cookie_secure,
         httponly=True,
         samesite="lax",
     )
 
 
-def _delete_refresh_cookie(response: Response) -> None:
+def _delete_refresh_cookie(response: Response, request: Request) -> None:
     settings = get_settings()
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
-        path=REFRESH_COOKIE_PATH,
+        path=_refresh_cookie_path(request),
         secure=settings.refresh_cookie_secure,
         httponly=True,
         samesite="lax",
